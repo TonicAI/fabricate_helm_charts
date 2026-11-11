@@ -206,7 +206,7 @@ services:
   # Application container with REST API and web console
   web:
     enabled: true
-    image: quay.io/tonicai/fabricate:4.36.1-af95be0f55e0
+    image: quay.io/tonicai/fabricate:latest
     pullPolicy: IfNotPresent
     # ClusterIP | LoadBalancer | NodePort — default ClusterIP
     type: ClusterIP
@@ -242,7 +242,7 @@ services:
   # Background jobs processor
   worker:
     enabled: true
-    image: quay.io/tonicai/fabricate:4.36.1-af95be0f55e0
+    image: quay.io/tonicai/fabricate:latest
     pullPolicy: IfNotPresent
 
     # Per-service overrides only; the global env above applies to web and worker. (Do not copy it here with a YAML
@@ -269,7 +269,7 @@ services:
   # PDF generation sidecar (container image is still the HTML-to-PDF sidecar)
   sidecar:
     enabled: true
-    image: quay.io/tonicai/fabricate-html-to-pdf-sidecar:4.36.1-af95be0f55e0
+    image: quay.io/tonicai/fabricate-html-to-pdf-sidecar:latest
     pullPolicy: IfNotPresent
 
     # Listens on TCP; web and worker reach it at <sidecar Service>:<port> (set automatically as
