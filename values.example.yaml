@@ -114,6 +114,20 @@ env:
   # FABRICATE_CA_CERT_FILE: "/custom-ca.crt"
 
   # ---------------------------------------------------
+  # GCP service account impersonation
+  # ---------------------------------------------------
+  # Optional. Set these to let Fabricate impersonate customer-owned Google service accounts. Customers grant
+  # Fabricate's service account the Service Account Token Creator role on their service account.
+  # FABRICATE_GCP_IMPERSONATOR_KEY: '{"type":"service_account",...}' # Fabricate's own Google service account key, as a single-line JSON string. Omit in Google Cloud to use the attached identity (Application Default Credentials) instead.
+  # FABRICATE_GCP_IMPERSONATOR_EMAIL: "fabricate-impersonator@your-project.iam.gserviceaccount.com" # Email of Fabricate's service account. Only needed when the identity does not come from the key above.
+
+  # ---------------------------------------------------
+  # AWS IAM role delegation
+  # ---------------------------------------------------
+  # Optional. Set this to let Fabricate assume customer-owned IAM roles (e.g. for RDS IAM database authentication).
+  # FABRICATE_AWS_ASSUMER_ROLE_ARN: "" # ARN of Fabricate's own IAM identity that assumes the customer roles. Shown read-only in the workspace "AWS Roles" section so customers know which principal to allow in their role's trust policy.
+
+  # ---------------------------------------------------
   # Cloud Storage (ActiveStorage for generated files)
   # ---------------------------------------------------
   FABRICATE_STORAGE_SERVICE: "amazon" # amazon | azure | google ("local" needs a /fabricate/storage volume, which the chart no longer mounts)
@@ -194,6 +208,14 @@ env:
   # Sidekiq worker concurrency
   # ---------------------------------------------------
   # FABRICATE_SIDEKIQ_CONCURRENCY: "50" # max concurrent Sidekiq workers; must be lower than FABRICATE_DB_POOL_SIZE
+
+  # ---------------------------------------------------
+  # Networking
+  # ---------------------------------------------------
+  # For security reasons, Fabricate blocks connections to private IPs, and to hostnames that resolve to them.
+  # If your databases, SSO and OIDC endpoints, etc. run in a private network, you can allow specific subnets, exact IPs,
+  # or domains here (comma-separated, optionally with :port). Only allow networks and domains you fully control.
+  # DANGEROUS_FABRICATE_ALLOW_INTERNAL_IPS: "10.20.30.0/24,192.168.1.5,intranet.example.com"
 
 # =========================================================
 # SERVICES

@@ -2,6 +2,8 @@
 
 This repository contains a Helm chart that deploys Fabricate (web, worker, PDF sidecar, postgresql - optional, redis - optional), and optional Terraform templates for common cloud providers that provision all the required resources.
 
+Please see [CHANGELOG](CHANGELOG.md) and upgrade instructions before migrating existing instances.
+
 | Cloud Provider | Resources Terraform creates |
 |----------------|----------------------------------|
 | **AWS** | EKS cluster, ALB, RDS, ElastiCache, S3, Bedrock API key, SES, IAM roles, CloudWatch logs |
