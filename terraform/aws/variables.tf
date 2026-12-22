@@ -123,7 +123,7 @@ variable "rds_multi_az" {
 variable "rds_backup_retention_days" {
   description = "Days to keep automated RDS backups (0 disables backups)."
   type        = number
-  default     = 1
+  default     = 14
 }
 
 variable "rds_deletion_protection" {
@@ -236,4 +236,10 @@ variable "eks_secrets_encryption" {
   description = "Encrypt Kubernetes Secrets in the EKS control plane with a customer managed KMS key (envelope encryption, key rotation on). Can be turned on later but not off again for an existing cluster."
   type        = bool
   default     = true
+}
+
+variable "https_cert_name" {
+  description = "Unused on AWS (GCP only)."
+  type        = string
+  default     = ""
 }

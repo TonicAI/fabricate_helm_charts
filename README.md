@@ -7,7 +7,7 @@ Please see [CHANGELOG](CHANGELOG.md) and upgrade instructions before migrating e
 | Cloud Provider (guide) | Resources Terraform creates |
 |----------------|----------------------------------|
 | **[AWS](README_EKS.md)** | EKS cluster, ALB, RDS, ElastiCache, S3, Bedrock API key, SES, IAM roles, CloudWatch logs |
-| **[GCP](README_GKE.md)** | GKE Standard cluster, PostgreSQL and Redis |
+| **[GCP](README_GKE.md)** | GKE Standard cluster, Cloud SQL (PostgreSQL), Cloud Storage and Redis |
 
 #### Repository layout
 

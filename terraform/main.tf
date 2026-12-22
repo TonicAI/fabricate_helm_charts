@@ -22,6 +22,8 @@ module "cluster" {
   # AWS HTTPS listener: enable flag and certificate (empty = self-signed)
   enable_https   = var.enable_https
   https_cert_arn = var.https_cert_arn
+  # GCP HTTPS listener certificate (empty = self-signed)
+  https_cert_name = var.https_cert_name
   # AWS: ALB as ingress controller, managed RDS / ElastiCache (false = run in the cluster) and Bedrock as the AI provider.
   enable_alb         = var.enable_alb
   enable_rds         = var.enable_rds

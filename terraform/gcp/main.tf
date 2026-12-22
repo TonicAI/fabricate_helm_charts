@@ -17,9 +17,9 @@ data "google_project" "current" {
   project_id = var.project_id
 }
 
-# Tau T2A default `gke_machine_type` = t2a-standard-2 (8 GiB); node zones [region]-a / [region]-b when unset.
+# Default `gke_machine_type` = Arm c4a-standard-2 (8 GiB); node zone [region]-b when unset (one node, like AWS).
 locals {
-  gke_node_locations = length(var.gke_node_locations) > 0 ? var.gke_node_locations : ["${var.region}-a", "${var.region}-b"]
+  gke_node_locations = length(var.gke_node_locations) > 0 ? var.gke_node_locations : ["${var.region}-b"]
 }
 
 resource "google_project_service" "container" {
@@ -53,6 +53,31 @@ resource "google_container_cluster" "primary" {
 
   ip_allocation_policy {}
 
+  # Public API endpoint restricted to gke_public_access_cidrs (nodes and pods reach it privately).
+  master_authorized_networks_config {
+    dynamic "cidr_blocks" {
+      for_each = var.gke_public_access_cidrs
+      content {
+        cidr_block   = cidr_blocks.value
+        display_name = cidr_blocks.value
+      }
+    }
+  }
+
+  # Kubernetes Secrets envelope-encrypted with a customer managed KMS key (kms.tf).
+  dynamic "database_encryption" {
+    for_each = var.gke_secrets_encryption ? [1] : []
+    content {
+      state    = "ENCRYPTED"
+      key_name = google_kms_crypto_key.gke_secrets[0].id
+    }
+  }
+
+  # Control plane logs (API server, scheduler, controller manager) in addition to system and workload logs.
+  logging_config {
+    enable_components = ["SYSTEM_COMPONENTS", "WORKLOADS", "APISERVER", "SCHEDULER", "CONTROLLER_MANAGER"]
+  }
+
   workload_identity_config {
     workload_pool = "${data.google_project.current.project_id}.svc.id.goog"
   }
@@ -74,6 +99,7 @@ resource "google_container_cluster" "primary" {
 
   depends_on = [
     google_project_service.container,
+    google_kms_crypto_key_iam_member.gke_secrets,
   ]
 
   lifecycle {
@@ -90,12 +116,7 @@ resource "google_container_node_pool" "primary" {
   location = var.region
   cluster  = google_container_cluster.primary.name
 
-  initial_node_count = var.gke_min_nodes
-
-  autoscaling {
-    min_node_count = var.gke_min_nodes
-    max_node_count = var.gke_max_nodes
-  }
+  node_count = var.gke_nodes_count
 
   management {
     auto_repair  = true
@@ -105,7 +126,19 @@ resource "google_container_node_pool" "primary" {
   node_config {
     machine_type = var.gke_machine_type
     disk_size_gb = var.gke_disk_size_gb
+    disk_type    = var.gke_disk_type
     image_type   = var.gke_node_image_type
+
+    service_account = google_service_account.nodes.email
+
+    workload_metadata_config {
+      mode = "GKE_METADATA"
+    }
+
+    shielded_instance_config {
+      enable_secure_boot          = true
+      enable_integrity_monitoring = true
+    }
 
     oauth_scopes = [
       "https://www.googleapis.com/auth/cloud-platform",
@@ -118,6 +151,7 @@ resource "google_container_node_pool" "primary" {
 
   depends_on = [
     google_container_cluster.primary,
+    google_project_iam_member.nodes,
   ]
 }
 

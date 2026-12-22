@@ -106,9 +106,15 @@ variable "enable_alb" {
 }
 
 variable "enable_https" {
-  description = "AWS only: open an HTTPS listener (443) on the ALB with HTTP -> HTTPS redirect and set FABRICATE_PROTOCOL=https. The certificate is https_cert_arn when set, otherwise a self-signed one generated on the first apply."
+  description = "Open an HTTPS listener (443) on the load balancer (AWS ALB, GKE external Application Load Balancer) with HTTP -> HTTPS redirect and set FABRICATE_PROTOCOL=https. The certificate is https_cert_arn when set, otherwise a self-signed one generated on the first apply."
   type        = bool
   default     = true
+}
+
+variable "https_cert_name" {
+  description = "GCP only: name of a Compute Engine SSL certificate (for example a Google-managed one for your domain) for the load balancer HTTPS listener. Empty generates a self-signed certificate on the first apply."
+  type        = string
+  default     = ""
 }
 
 variable "https_cert_arn" {

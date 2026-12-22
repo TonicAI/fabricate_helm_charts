@@ -3,7 +3,7 @@
 
 cloud      = "gcp"
 project_id = "your-gcp-project-id"
-region     = "us-central1"
+region     = "us-east1"
 cluster    = "fabricate-gke"
 
 # Optional: Overrides for ENV values from values.yml
@@ -13,6 +13,9 @@ fabricate_env = {
 
 # Optional: labels on all GCP resources (lowercase keys/values)
 # tags = { owner = "platform-team" }
+
+# Optional: trusted HTTPS certificate (name of a Compute Engine SSL certificate). Empty = self-signed.
+# https_cert_name = "fabricate-cert"
 
 # Optional: only provision cloud resources, install the Helm chart yourself
 # skip_helm = true
